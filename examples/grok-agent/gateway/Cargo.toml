@@ -1,0 +1,22 @@
+[package]
+name = "a2a-gov-grok-gateway"
+description = "Reference A2A Delegation Governance gateway and out-of-band approval surface for the Grok agent example"
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+a2a-gov-binding.workspace = true
+a2a-gov-card.workspace = true
+a2a-gov-extension.workspace = true
+a2a-gov-mandate.workspace = true
+a2a-gov-pdp.workspace = true
+a2a-gov-receipt.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

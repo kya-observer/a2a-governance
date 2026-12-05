@@ -33,6 +33,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "a2a-gov-grok-gateway"
+version = "0.1.0"
+dependencies = [
+ "a2a-gov-binding",
+ "a2a-gov-card",
+ "a2a-gov-extension",
+ "a2a-gov-mandate",
+ "a2a-gov-pdp",
+ "a2a-gov-receipt",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "a2a-gov-mandate"
 version = "0.1.0"
 dependencies = [
