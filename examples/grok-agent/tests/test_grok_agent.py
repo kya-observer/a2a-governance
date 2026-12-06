@@ -142,6 +142,11 @@ def test_grok_agent_completes_governed_tool_call_and_verifies_receipt(gateway_ur
 
     assert mock_grok.requests[0]["model"] == DEFAULT_GROK_MODEL
     assert mock_grok.requests[0]["reasoning"] == {"effort": "low"}
+    assert mock_grok.requests[0]["tool_choice"] == {
+        "type": "function",
+        "name": "search_reading_vault",
+    }
+    assert mock_grok.requests[1]["tool_choice"] == "auto"
     assert len(approved_challenges) == 1
     assert len(trace.tool_results) == 1
     assert not trace.denials
