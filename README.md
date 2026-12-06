@@ -1,7 +1,13 @@
 # A2A Delegation Governance
 
-**Reference implementation of an [A2A](https://a2a-protocol.org) extension for
-mandate-based in-task authorization.**
+**A [Grok](examples/grok-agent) agent on the xAI Responses API (`grok-4.7`) that
+cannot release a tool result until a person approves a mandate, and the
+[A2A](https://a2a-protocol.org) extension that defines that approval.**
+
+The reference integration is [`examples/grok-agent`](examples/grok-agent): Grok calls
+`search_reading_vault`, the Rust gateway pauses the task in `TASK_STATE_AUTH_REQUIRED`,
+approval happens on a trusted surface outside the model, and Grok only receives fields
+covered by a signed receipt.
 
 A2A lets an agent pause a task in `TASK_STATE_AUTH_REQUIRED` when it needs
 authorization, but it leaves open what the approval produces. §7.6.4 of the spec says
@@ -34,6 +40,7 @@ directions.
 
 | Path | What it is |
 |---|---|
+| [`examples/grok-agent`](examples/grok-agent) | Reference xAI Grok agent (Responses API, `grok-4.7`) + Rust A2A governance gateway + out-of-band approval surface + end-to-end tests |
 | [`crates/a2a-gov-extension`](crates/a2a-gov-extension) | The A2A side: Agent Card declaration, `A2A-Extensions` activation, the Deny/Challenge error profile |
 | [`crates/a2a-gov-card`](crates/a2a-gov-card) | Signed Agent Cards (A2A §8.4): RFC 8785, default-value removal generated from `a2a.proto`, ES256, fingerprints for pinning |
 | [`crates/a2a-gov-binding`](crates/a2a-gov-binding) | The extension's A2A v1.0 message shapes: mandate request in `TASK_STATE_AUTH_REQUIRED`, continuation with a presentation, receipt artifact |
@@ -41,7 +48,6 @@ directions.
 | [`crates/a2a-gov-pdp`](crates/a2a-gov-pdp) | The decision engine: Pass / Deny / Challenge for a concrete call, with constraints, use limits, nonces and revocation behind store traits |
 | [`crates/a2a-gov-receipt`](crates/a2a-gov-receipt) | Signed Mandate Receipts (AP2-compatible) and a hash-chained receipt log |
 | [`bindings/python`](bindings/python) | `a2a-governance` for Python agents: key handling, presenting a mandate, Deny/Challenge, receipts, `a2a-sdk` helpers (PyO3 over the Rust crates) |
-| [`examples/grok-agent`](examples/grok-agent) | Reference xAI Grok agent (Responses API) + Rust A2A governance gateway + out-of-band approval surface + end-to-end tests |
 | [`interop/ap2`](interop/ap2) | Cross-verification against Google's AP2 Python SDK |
 | [`interop/a2a`](interop/a2a) | The A2A shapes checked with the official `a2a-sdk` |
 | [`scripts/mutation-check.py`](scripts/mutation-check.py) | Mutation testing for every security check |
@@ -49,6 +55,9 @@ directions.
 | [`docs`](docs) | [Wire format](docs/wire-format.md), [Agent Cards](docs/agent-cards.md), [security properties](docs/security.md), [references](docs/references.md) |
 
 ## Quickstart
+
+The Grok agent, including a live `XAI_API_KEY` run and the mock end-to-end tests, is
+in [`examples/grok-agent`](examples/grok-agent/README.md).
 
 ```sh
 cargo test --workspace                        # Rust suite
