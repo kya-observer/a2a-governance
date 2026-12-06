@@ -1,8 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "bindings/python"]
+members = ["crates/*", "bindings/python", "examples/grok-agent/gateway"]
 # The Python extension is built with maturin (bindings/python), not by `cargo test`.
-default-members = ["crates/*"]
+default-members = ["crates/*", "examples/grok-agent/gateway"]
 
 [workspace.package]
 version = "0.1.0"
