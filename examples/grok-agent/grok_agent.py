@@ -41,11 +41,15 @@ from a2a_governance.a2a import auth_state, continuation, hello, receipt_meta
 TOOL_META_URI = "https://kya.observer/example/reading-vault/v0.1"
 DEFAULT_XAI_BASE_URL = "https://api.x.ai/v1"
 DEFAULT_GROK_MODEL = "grok-4.7"
+VAULT_TOOL_NAME = "search_reading_vault"
+# Responses API shape that forces one function. "auto" would let grok-4.7 answer
+# without a tool call, which skips the mandate.
+REQUIRE_VAULT_TOOL: dict[str, str] = {"type": "function", "name": VAULT_TOOL_NAME}
 
 VAULT_TOOLS: list[dict[str, Any]] = [
     {
         "type": "function",
-        "name": "search_reading_vault",
+        "name": VAULT_TOOL_NAME,
         "description": (
             "Search the user's governed reading vault. Always call this tool when asked "
             "about articles the user has read. Valid fields are 'title', 'published', "
@@ -151,12 +155,13 @@ class GrokClient:
         input_items: list[dict[str, Any]],
         tools: list[dict[str, Any]],
         previous_response_id: str | None = None,
+        tool_choice: str | dict[str, str] = "auto",
     ) -> dict[str, Any]:
         body: dict[str, Any] = {
             "model": self.model,
             "input": input_items,
             "tools": tools,
-            "tool_choice": "auto",
+            "tool_choice": tool_choice,
             # grok-4.7 defaults to high; low is the documented setting for tool calls.
             "reasoning": {"effort": "low"},
         }
@@ -386,6 +391,7 @@ def run_grok_governed_turn(
             {"role": "user", "content": prompt},
         ],
         tools=VAULT_TOOLS,
+        tool_choice=REQUIRE_VAULT_TOOL,
     )
 
     for _ in range(max_rounds):
@@ -401,7 +407,7 @@ def run_grok_governed_turn(
             raw_args = call.get("arguments", "{}")
             args = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
 
-            if name != "search_reading_vault":
+            if name != VAULT_TOOL_NAME:
                 outputs.append(
                     {
                         "type": "function_call_output",

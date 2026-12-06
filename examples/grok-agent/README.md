@@ -5,7 +5,7 @@ Reference end-to-end integration showing an xAI **Grok** agent (via the [xAI Res
 ## What this demonstrates
 
 1. **Signed Agent Card (`GET /.well-known/agent-card.json`)** — the Rust gateway (`gateway/`) signs its A2A v1.0 Agent Card with ES256 (`a2a-gov-card`) and marks `https://kya.observer/ext/a2a-governance/v0.1` as required (`a2a-gov-extension`).
-2. **Grok tool call (`POST /v1/responses`)** — Grok emits a `function_call` for `search_reading_vault(query, fields)`.
+2. **Grok tool call (`POST /v1/responses`)** — the first request sets `tool_choice` to `search_reading_vault`, so Grok emits that `function_call` before it can answer. The follow-up request, which carries `function_call_output`, leaves `tool_choice` on `auto`.
 3. **Pause in `TASK_STATE_AUTH_REQUIRED`** — the Python agent (`grok_agent.py`) sends an A2A `hello` carrying its P-256 public key (`AgentKey`), and the gateway pauses the task with a draft mandate, HTTPS `approvalUrl`, `challengeId`, `aud`, and single-use `nonce`.
 4. **Out-of-band trusted approval surface** — approval happens outside Grok's prompt and context (`POST /surface/challenges/{id}/approve` or `/deny`). Approving signs an AP2 open mandate (`a2a-gov-mandate`) bound to the agent's key (`cnf.jwk`) with explicit field and use-count constraints.
 5. **Closing-hop presentation & PDP enforcement** — the agent polls `GetTask`, builds a closing hop bound to the concrete call (`a2a_governance.a2a.continuation`), and resumes the task. The gateway's Rust PDP (`a2a-gov-pdp`) enforces constraints, nonces, and use limits. Overreach (such as a prompt-injected LLM requesting `private_notes` when only `title` and `published` were approved) is denied with `INVALID_MANDATE` (`-31000`).
