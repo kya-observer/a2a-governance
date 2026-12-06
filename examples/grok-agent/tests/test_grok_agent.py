@@ -140,6 +140,8 @@ def test_grok_agent_completes_governed_tool_call_and_verifies_receipt(gateway_ur
             approval_handler=approve,
         )
 
+    assert mock_grok.requests[0]["model"] == DEFAULT_GROK_MODEL
+    assert mock_grok.requests[0]["reasoning"] == {"effort": "low"}
     assert len(approved_challenges) == 1
     assert len(trace.tool_results) == 1
     assert not trace.denials

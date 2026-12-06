@@ -85,6 +85,7 @@ jobs:
           uv sync --python 3.13
           uv run maturin develop
           uv run pytest
+          uv run pytest -v ../../examples/grok-agent/tests/test_grok_agent.py
 
   mutation:
     runs-on: ubuntu-latest

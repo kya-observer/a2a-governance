@@ -40,7 +40,7 @@ from a2a_governance.a2a import auth_state, continuation, hello, receipt_meta
 
 TOOL_META_URI = "https://kya.observer/example/reading-vault/v0.1"
 DEFAULT_XAI_BASE_URL = "https://api.x.ai/v1"
-DEFAULT_GROK_MODEL = "grok-4.1-fast"
+DEFAULT_GROK_MODEL = "grok-4.7"
 
 VAULT_TOOLS: list[dict[str, Any]] = [
     {
@@ -138,7 +138,7 @@ class GrokClient:
         *,
         model: str = DEFAULT_GROK_MODEL,
         base_url: str = DEFAULT_XAI_BASE_URL,
-        timeout: float = 60.0,
+        timeout: float = 180.0,
     ) -> None:
         self.api_key = api_key
         self.model = model
@@ -157,6 +157,8 @@ class GrokClient:
             "input": input_items,
             "tools": tools,
             "tool_choice": "auto",
+            # grok-4.7 defaults to high; low is the documented setting for tool calls.
+            "reasoning": {"effort": "low"},
         }
         if previous_response_id:
             body["previous_response_id"] = previous_response_id

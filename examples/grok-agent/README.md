@@ -38,7 +38,7 @@ uv run pytest ../../examples/grok-agent/tests/test_grok_agent.py
 
 ```sh
 export XAI_API_KEY="xai-..."
-export GROK_MODEL="grok-4.1-fast"   # optional; override with grok-4.7, etc.
+export GROK_MODEL="grok-4.7"   # optional; this is the default model id
 
 # Live smoke test
 cd bindings/python
